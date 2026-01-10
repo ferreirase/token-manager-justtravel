@@ -1,0 +1,33 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TokenState {
+  AVAILABLE
+  ACTIVE
+}
+
+model Token {
+  tokenId       String        @id @default(uuid())
+  state         TokenState    @default(AVAILABLE)
+  currentUserId String?
+  claimedAt     DateTime?
+  expiresAt     DateTime?
+  history       TokenHistoryEntry[]
+}
+
+model TokenHistoryEntry {
+  historyId           String   @id @default(uuid())
+  tokenId             String
+  token               Token    @relation(fields: [tokenId], references: [tokenId], onDelete: Cascade)
+  userId              String
+  activationTimestamp DateTime
+  releaseTimestamp    DateTime?
+}
