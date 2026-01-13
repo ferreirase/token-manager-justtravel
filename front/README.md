@@ -28,7 +28,14 @@ A robust, modern frontend application for managing, monitoring, and interacting 
 - **Data Fetching**: Axios
 - **Routing**: React Router DOM
 
-## 📦 Installation & Setup
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js (v18 or higher)
+- npm or bun
+
+### Installation
 
 1. **Clone the repository**
    ```bash
@@ -39,6 +46,8 @@ A robust, modern frontend application for managing, monitoring, and interacting 
 2. **Install dependencies**
    ```bash
    npm install
+   # or
+   bun install
    ```
 
 3. **Configure Environment**
@@ -47,11 +56,62 @@ A robust, modern frontend application for managing, monitoring, and interacting 
    VITE_API_URL=http://localhost:3000
    ```
 
-4. **Run Development Server**
-   ```bash
-   npm run dev
-   ```
-   The application will be available at `http://localhost:8080`.
+### Running the Frontend
+
+To start the development server:
+```bash
+npm run dev
+```
+The application will be available at `http://localhost:8080` (or the port specified by Vite).
+
+### Executing Tests
+
+Currently, the project does not have automated tests configured. To maintain code quality, we recommend adding **Vitest** for unit testing and **Playwright** for E2E testing. 
+
+Once configured, you would typically run:
+```bash
+npm test
+```
+
+## 🔌 API Usage Examples
+
+The frontend communicates with the backend via a centralized `tokenApi` client. Below are examples of how to interact with the system's endpoints:
+
+### Claim a Token
+Claims an available token for a specific user ID.
+```typescript
+import { tokenApi } from '@/lib/api/tokenApi';
+
+const response = await tokenApi.claimToken({ userId: 'user-123' });
+console.log(response.token.id, response.message);
+```
+
+### List Tokens with Filter
+Fetches tokens, optionally filtered by status (`AVAILABLE` or `ACTIVE`).
+```typescript
+const tokens = await tokenApi.listTokens('AVAILABLE');
+```
+
+### Release All Active Tokens
+Resets all currently active tokens back to available status.
+```typescript
+const result = await tokenApi.clearActiveTokens();
+console.log(`Cleared ${result.clearedCount} tokens`);
+```
+
+## 🧠 Technical Decisions
+
+### 1. State Management: React Context API vs. Redux
+We chose the **React Context API** combined with `useReducer` for state management. Given the application's focused scope (managing a single entity: tokens), Context API provides a lightweight, native solution without the boilerplate and bundle size overhead of Redux. It effectively handles global loading states, error messaging, and token synchronization across components.
+
+### 2. Real-time Synchronization: Auto-Refresh
+To ensure the dashboard reflects the current state of the system (especially when multiple users might be claiming tokens), we implemented an **Auto-Refresh mechanism**. The `TokenList` component polls the `listTokens` endpoint every 30 seconds. This provides a balance between data freshness and server load.
+
+### 3. Component Architecture: shadcn/ui
+We utilized **shadcn/ui** for the component layer. This decision was based on the need for highly accessible, customizable, and professionally styled components (based on Radix UI and Tailwind CSS) that can be easily modified if requirements evolve, rather than being locked into a rigid UI library.
+
+### 4. Client-side Pagination
+For the current scale of tokens, **client-side pagination** was chosen for its instant response time and reduced server complexity. The UI supports 5, 10, 20, or 50 rows per page, managed within the global state to persist across navigations.
 
 ## 🏗️ Project Structure
 

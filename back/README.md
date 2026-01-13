@@ -25,7 +25,8 @@ Key Features:
 ### Prerequisites
 - Node.js (v20+)
 - Yarn package manager
-- PostgreSQL database running locally or remote
+- Docker & Docker Compose (Recommended)
+- PostgreSQL database (if not using Docker)
 
 ### Installation
 
@@ -35,7 +36,7 @@ Key Features:
    cd token-manager-back
    ```
 
-2. Install dependencies:
+2. Install dependencies (Required for local dev/testing):
    ```bash
    yarn install
    ```
@@ -47,39 +48,47 @@ Key Features:
    cp .env.example .env
    ```
 
-2. Edit `.env` and set your database connection string:
-   ```
-   DATABASE_URL="postgresql://user:password@localhost:5432/token_db?schema=public"
-   PORT=3000
+2. Edit `.env` according to your run mode:
+
+   **For Docker (Option A):**
+   Ensure `DB_USER`, `DB_PASSWORD`, and `DB_NAME` are set.
+
+   **For Local Development (Option B):**
+   Set `DATABASE_URL`.
+   *Note: If using the Docker DB for local dev, use port **5433**:*
+   `DATABASE_URL="postgresql://user:password@localhost:5433/token_db?schema=public"`
+
+### Running the Application
+
+#### Option A: Docker (Recommended)
+Runs the database and backend together in isolated containers with automatic migration and seeding.
+
+```bash
+docker-compose up -d
+```
+- **API URL**: `http://localhost:3002`
+- **Database**: Accessible locally at port `5433`
+
+#### Option B: Local Development
+Useful for debugging, running tests, or active development.
+
+1. **Start the Database**:
+   Use your own Postgres instance or start just the DB container:
+   ```bash
+   docker-compose up -d db
    ```
 
-### Database Setup
-
-1. Run migrations to create tables:
+2. **Run Migrations & Seed**:
    ```bash
    npx prisma migrate dev --name init
-   ```
-
-2. Seed the database with the initial 100 tokens:
-   ```bash
    npx prisma db seed
    ```
-   *Note: This script handles idempotency and will reset data if run again.*
 
-### Starting the Application
-
-- Development mode:
-  ```bash
-  yarn start:dev
-  ```
-
-- Production mode:
-  ```bash
-  yarn build
-  yarn start:prod
-  ```
-
-The API will be available at `http://localhost:3000` (or configured PORT).
+3. **Start the Server**:
+   ```bash
+   yarn start:dev
+   ```
+   - **API URL**: `http://localhost:3000` (or configured PORT)
 
 ## 4. API Usage Examples
 
