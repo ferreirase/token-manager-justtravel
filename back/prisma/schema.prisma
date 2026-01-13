@@ -1,0 +1,46 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  engineType = "library"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TokenStatus {
+  AVAILABLE
+  ACTIVE
+}
+
+model Token {
+  id        String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  status    TokenStatus @default(AVAILABLE)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @default(now()) @updatedAt
+
+  usageHistory TokenUsage[]
+
+  @@map("tokens")
+  @@index([status], name: "idx_tokens_status")
+  @@index([updatedAt], name: "idx_tokens_updatedAt")
+}
+
+model TokenUsage {
+  id        BigInt    @id @default(autoincrement())
+  tokenId   String    @db.Uuid
+  userId    String    @db.Uuid
+  activatedAt DateTime
+  releasedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  token Token @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+
+  @@map("token_usage")
+  @@index([tokenId], name: "idx_token_usage_tokenId")
+  @@index([userId], name: "idx_token_usage_userId")
+  @@index([activatedAt(sort: Desc)], name: "idx_token_usage_activatedAt")
+  @@index([tokenId, activatedAt(sort: Desc)], name: "idx_token_usage_tokenId_activatedAt")
+}
